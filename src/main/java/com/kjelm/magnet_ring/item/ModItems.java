@@ -1,0 +1,24 @@
+package com.kjelm.magnet_ring.item;
+
+import com.kjelm.magnet_ring.MagnetRing;
+import com.kjelm.magnet_ring.component.ModDataComponents;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public class ModItems {
+
+    public static DeferredRegister.Items ITEMS = DeferredRegister.createItems(MagnetRing.MODID);
+
+    public static DeferredItem<MagnetRingItem> MAGNET_RING = ITEMS.registerItem(
+            "magnet_ring",
+            MagnetRingItem::new,
+            properties -> properties
+                    .stacksTo(1)
+                    .component(ModDataComponents.ACTIVE.get(), false)
+    );
+
+    public static void register(IEventBus eventBus) {
+        ITEMS.register(eventBus);
+    }
+}

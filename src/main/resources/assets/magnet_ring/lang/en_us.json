@@ -1,0 +1,14 @@
+{
+  "itemGroup.magnet_ring": "Magnet Ring Stuff",
+  "item.magnet_ring.magnet_ring": "Magnet Ring",
+  "block.magnet_ring.example_block": "Example Block",
+  "item.magnet_ring.example_item": "Example Item",
+
+  "magnet_ring.configuration.title": "Magnet Ring Configs",
+  "magnet_ring.configuration.section.magnet_ring.common.toml": "Magnet Ring Configs",
+  "magnet_ring.configuration.section.magnet_ring.common.toml.title": "Magnet Ring Configs",
+  "magnet_ring.configuration.items": "Item List",
+  "magnet_ring.configuration.logDirtBlock": "Log Dirt Block",
+  "magnet_ring.configuration.magicNumberIntroduction": "Magic Number Text",
+  "magnet_ring.configuration.magicNumber": "Magic Number"
+}
