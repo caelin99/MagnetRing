@@ -10,6 +10,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -53,22 +54,10 @@ public class MagnetRingItem extends Item {
 
         for (ItemEntity itemEntity : nearbyItems) {
             if (itemEntity.hasPickUpDelay()) continue;
-
-            Vec3 direction = targetPos.subtract(itemEntity.position());
-            double distance = direction.length();
-
-            if (distance > 0.1) {
-                Vec3 desiredVelocity = direction.normalize().scale(PULL_SPEED);
-                Vec3 smoothVelocity = itemEntity.getDeltaMovement().scale(0.2).add(desiredVelocity.scale(0.8));
-                if (itemEntity.onGround()) {
-                    smoothVelocity = smoothVelocity.add(0, 0.15, 0);
-                }
-
-                itemEntity.setDeltaMovement(smoothVelocity);
-                // Send the new speed to players right away. Without this, the client only gets an
-                // update about once per second and lets the item slow down by itself in between.
-                itemEntity.needsSync = true;
-            }
+            pullTowards(itemEntity, targetPos);
+        }
+        for (ExperienceOrb orb : level.getEntitiesOfClass(ExperienceOrb.class, searchBox)) {
+            pullTowards(orb, targetPos);
         }
         if (level.getGameTime() % DRAIN_INTERVAL_TICKS == 0) {
             stack.set(ModDataComponents.CHARGE.get(), getCharge(stack) - 1);
@@ -128,6 +117,24 @@ public class MagnetRingItem extends Item {
         level.playSound(null, player.blockPosition(), SoundEvents.ITEM_PICKUP,
                 SoundSource.PLAYERS, 0.4f, newState ? 1.2f : 0.8f);
         player.sendOverlayMessage(Component.literal("Magnet Ring is " + (newState ? "ON" : "OFF")));
+    }
+
+    public static void pullTowards(Entity entity, Vec3 targetPos) {
+        Vec3 direction = targetPos.subtract(entity.position());
+        double distance = direction.length();
+
+        if (distance > 0.1) {
+            Vec3 desiredVelocity = direction.normalize().scale(PULL_SPEED);
+            Vec3 smoothVelocity = entity.getDeltaMovement().scale(0.2).add(desiredVelocity.scale(0.8));
+            if (entity.onGround()) {
+                smoothVelocity = smoothVelocity.add(0, 0.15, 0);
+            }
+
+            entity.setDeltaMovement(smoothVelocity);
+            // Send the new speed to players right away. Without this, the client only gets an
+            // update about once per second and lets the item slow down by itself in between.
+            entity.needsSync = true;
+        }
     }
 
     public static int getCharge(ItemStack stack) {
