@@ -2,7 +2,6 @@ package com.kjelm.magnet_ring.component;
 
 import com.kjelm.magnet_ring.MagnetRing;
 import com.mojang.serialization.Codec;
-import io.netty.buffer.ByteBuf;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -20,6 +19,15 @@ public class ModDataComponents {
                     booleanBuilder -> booleanBuilder
                             .persistent(Codec.BOOL)
                             .networkSynchronized(ByteBufCodecs.BOOL)
+            );
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> CHARGE =
+            DATA_COMPONENTS.registerComponentType(
+                    "charge",
+                    integerBuilder -> integerBuilder
+                            .persistent(Codec.INT)
+                            .networkSynchronized(ByteBufCodecs.VAR_INT)
+                            .ignoreSwapAnimation()
             );
 
     public static void register(IEventBus eventBus) {

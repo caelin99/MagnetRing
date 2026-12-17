@@ -1,7 +1,11 @@
 package com.kjelm.magnet_ring;
 
 import com.kjelm.magnet_ring.component.ModDataComponents;
+import com.kjelm.magnet_ring.item.MagnetRingItem;
 import com.kjelm.magnet_ring.item.ModItems;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.*;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
@@ -10,10 +14,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.food.FoodProperties;
-import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.CreativeModeTab;
-import net.minecraft.world.item.CreativeModeTabs;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.MapColor;
@@ -119,5 +119,24 @@ public class MagnetRing {
     public void onServerStarting(ServerStartingEvent event) {
         // Do something when the server starts
         LOGGER.info("HELLO from server starting");
+    }
+
+    @SubscribeEvent
+    public void onPlayerTick(PlayerTickEvent.Post event) {
+        Player player = event.getEntity();
+        if (player.level().isClientSide()) return;
+        if (player.level().getGameTime() % 20 != 0) return;
+        var enderChest = player.getEnderChestInventory();
+
+        for (int slot = 0; slot < enderChest.getContainerSize(); slot++) {
+            ItemStack stack = enderChest.getItem(slot);
+            if (stack.is(ModItems.MAGNET_RING.get())) {
+                int charge = stack.getOrDefault(ModDataComponents.CHARGE.get(), 0);
+                if (charge < MagnetRingItem.MAX_CHARGE) {
+                    stack.set(ModDataComponents.CHARGE.get(), charge + 1);
+
+                }
+            }
+        }
     }
 }

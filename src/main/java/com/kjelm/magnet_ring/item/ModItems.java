@@ -16,7 +16,10 @@ public class ModItems {
             properties -> properties
                     .stacksTo(1)
                     .component(ModDataComponents.ACTIVE.get(), false)
+                    .component(ModDataComponents.CHARGE.get(), MagnetRingItem.INITIAL_CHARGE)
     );
+
+
 
     public static void register(IEventBus eventBus) {
         ITEMS.register(eventBus);
