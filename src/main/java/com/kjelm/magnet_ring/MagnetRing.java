@@ -1,5 +1,6 @@
 package com.kjelm.magnet_ring;
 
+import com.kjelm.magnet_ring.block.ModBlocks;
 import com.kjelm.magnet_ring.component.ModDataComponents;
 import com.kjelm.magnet_ring.item.MagnetRingItem;
 import com.kjelm.magnet_ring.item.ModItems;
@@ -22,10 +23,8 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
-import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -36,11 +35,6 @@ public class MagnetRing {
     public static final String MODID = "magnet_ring";
     // Directly reference a slf4j logger
     public static final Logger LOGGER = LogUtils.getLogger();
-    // Create a Deferred Register to hold Blocks which will all be registered under the "magnet_ring" namespace
-    public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(MODID);
-    // Create a Deferred Register to hold Items which will all be registered under the "magnet_ring" namespace
-    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MODID);
-    // Create a Deferred Register to hold CreativeModeTabs which will all be registered under the "magnet_ring" namespace
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
 
     // Creates a creative tab with the id "magnet_ring:example_tab" for the example item, that is placed after the combat tab
@@ -51,18 +45,12 @@ public class MagnetRing {
             .icon(() -> ModItems.MAGNET_RING.get().getDefaultInstance())
             .displayItems((parameters, output) -> {
                 output.accept(ModItems.MAGNET_RING.get());// Add the example item to the tab. For your own tabs, this method is preferred over the event
+                output.accept(ModItems.CHARGING_STATION_ITEM.get());
             }).build());
 
     // The constructor for the mod class is the first code that is run when your mod is loaded.
     // FML will recognize some parameter types like IEventBus or ModContainer and pass them in automatically.
     public MagnetRing(IEventBus modEventBus, ModContainer modContainer) {
-        // Register the commonSetup method for modloading
-        modEventBus.addListener(this::commonSetup);
-
-        // Register the Deferred Register to the mod event bus so blocks get registered
-        BLOCKS.register(modEventBus);
-        // Register the Deferred Register to the mod event bus so items get registered
-        ITEMS.register(modEventBus);
         // Register the Deferred Register to the mod event bus so tabs get registered
         CREATIVE_MODE_TABS.register(modEventBus);
 
@@ -73,6 +61,7 @@ public class MagnetRing {
 
         ModDataComponents.register(modEventBus);
         ModItems.register(modEventBus);
+        ModBlocks.BLOCKS.register(modEventBus);
 
         // Register the item to a creative tab
         modEventBus.addListener(this::addCreative);
@@ -81,10 +70,6 @@ public class MagnetRing {
 
         // Register our mod's ModConfigSpec so that FML can create and load the config file for us
         modContainer.registerConfig(ModConfig.Type.LOCAL, Config.SPEC);
-    }
-
-    private void commonSetup(FMLCommonSetupEvent event) {
-        // Some common setup code
     }
 
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
@@ -124,12 +109,6 @@ public class MagnetRing {
                         )
                 ));
 
-    }
-
-    // You can use SubscribeEvent and let the Event Bus discover methods to call
-    @SubscribeEvent
-    public void onServerStarting(ServerStartingEvent event) {
-        // Do something when the server starts
     }
 
     @SubscribeEvent

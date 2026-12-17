@@ -1,7 +1,9 @@
 {
   "itemGroup.magnet_ring": "Magnet Ring Stuff",
+
   "item.magnet_ring.magnet_ring": "Magnet Ring",
 
+  "block.magnet_ring.charging_station" : "Charging Station",
   "tooltip.magnet_ring.charge": "Charge: %s / %s",
   "tooltip.magnet_ring.on" : "Magnet: ON",
   "tooltip.magnet_ring.off" : "Magnet: OFF",

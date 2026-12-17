@@ -32,7 +32,7 @@ public class MagnetRingItem extends Item {
     public static final int INITIAL_CHARGE = MAX_CHARGE/2;
     public static final int DRAIN_INTERVAL_TICKS = 14;
     public static final double PULL_SPEED = 0.45;
-    public static final double PUSH_SPEED = 0.45;
+    public static final double PUSH_SPEED = -0.45;
 
     public MagnetRingItem(Properties properties) {
         super(properties);
@@ -42,7 +42,7 @@ public class MagnetRingItem extends Item {
     public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
         if (!(entity instanceof Player player)) return;
         if (!isActive(stack)) return;
-        if (!(getCharge(stack) > 0)) {
+        if (getCharge(stack) <= 0) {
             toggleRing(stack, level, player);
             return;
         }
@@ -56,19 +56,17 @@ public class MagnetRingItem extends Item {
         Vec3 targetPos = player.position().add(0, player.getBbHeight() * 0.5, 0);
 
         MagnetMode mode = getMode(stack);
-
-        for (ItemEntity itemEntity : nearbyItems) {
-            if (itemEntity.hasPickUpDelay() && mode != MagnetMode.REPEL) continue;
-            if (mode.equals(MagnetMode.XP_ONLY)) continue;
-
-            if (mode.equals(MagnetMode.ATTRACT))
-                pullTowards(itemEntity, targetPos);
-            else if (mode.equals(MagnetMode.REPEL))
-                pushAway(itemEntity, targetPos);
+        if (mode != MagnetMode.XP_ONLY) {
+           double speed = mode == MagnetMode.REPEL ? PUSH_SPEED : PULL_SPEED;
+           for (ItemEntity itemEntity : nearbyItems) {
+               if (itemEntity.hasPickUpDelay() && mode != MagnetMode.REPEL) continue;
+               moveEntity(itemEntity, targetPos, speed);
+           }
         }
         for (ExperienceOrb orb : level.getEntitiesOfClass(ExperienceOrb.class, searchBox)) {
-            if (mode == MagnetMode.REPEL) continue;
-            pullTowards(orb, targetPos);
+            if (mode != MagnetMode.REPEL) {
+                moveEntity(orb, targetPos, PULL_SPEED);
+            }
         }
         if (level.getGameTime() % DRAIN_INTERVAL_TICKS == 0) {
             stack.set(ModDataComponents.CHARGE.get(), getCharge(stack) - 1);
@@ -88,7 +86,7 @@ public class MagnetRingItem extends Item {
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        int charge = stack.getOrDefault(ModDataComponents.CHARGE.get(), 0);
+        int charge = getCharge(stack);
 
         if (player.isShiftKeyDown()) {
             if (!level.isClientSide()) {
@@ -99,7 +97,7 @@ public class MagnetRingItem extends Item {
             return InteractionResult.SUCCESS;
         }
 
-        if (!(charge > 0)) return InteractionResult.SUCCESS;
+        if (charge <= 0) return InteractionResult.SUCCESS;
 
         if(!level.isClientSide()) toggleRing(stack, level, player);
         return InteractionResult.SUCCESS;
@@ -107,17 +105,17 @@ public class MagnetRingItem extends Item {
 
     @Override
     public boolean isFoil(ItemStack stack) {
-        return stack.getOrDefault(ModDataComponents.ACTIVE.get(), false);
+        return isActive(stack);
     }
 
     @Override
     public boolean isBarVisible(ItemStack stack) {
-        return stack.getOrDefault(ModDataComponents.CHARGE.get(), 0) < MagnetRingItem.MAX_CHARGE;
+        return getCharge(stack) < MagnetRingItem.MAX_CHARGE;
     }
 
     @Override
     public int getBarWidth(ItemStack stack) {
-        int charge = stack.getOrDefault(ModDataComponents.CHARGE.get(), 0);
+        int charge = getCharge(stack);
         charge = Math.clamp(charge, 0, MAX_CHARGE);
         return (int) (13.0 * charge / MAX_CHARGE);
     }
@@ -138,13 +136,12 @@ public class MagnetRingItem extends Item {
                 SoundSource.PLAYERS, 0.4f, newState ? 1.2f : 0.8f);
         player.sendOverlayMessage(Component.literal("Magnet Ring is " + (newState ? "ON" : "OFF")));
     }
-
-    public static void pullTowards(Entity entity, Vec3 targetPos) {
+    public static void moveEntity(Entity entity, Vec3 targetPos, double speed) {
         Vec3 direction = targetPos.subtract(entity.position());
         double distance = direction.length();
 
         if (distance > 0.1) {
-            Vec3 desiredVelocity = direction.normalize().scale(PULL_SPEED);
+            Vec3 desiredVelocity = direction.normalize().scale(speed);
             Vec3 smoothVelocity = entity.getDeltaMovement().scale(0.2).add(desiredVelocity.scale(0.8));
             if (entity.onGround()) {
                 smoothVelocity = smoothVelocity.add(0, 0.15, 0);
@@ -157,13 +154,14 @@ public class MagnetRingItem extends Item {
         }
     }
 
-    public static void pushAway(Entity entity, Vec3 targetPos) {
+
+    public static void pullTowards(Entity entity, Vec3 targetPos) {
         Vec3 direction = targetPos.subtract(entity.position());
         double distance = direction.length();
 
         if (distance > 0.1) {
-            Vec3 desiredVelocity = direction.normalize().scale(PUSH_SPEED);
-            Vec3 smoothVelocity = entity.getDeltaMovement().scale(0.2).subtract(desiredVelocity.scale(0.8));
+            Vec3 desiredVelocity = direction.normalize().scale(PULL_SPEED);
+            Vec3 smoothVelocity = entity.getDeltaMovement().scale(0.2).add(desiredVelocity.scale(0.8));
             if (entity.onGround()) {
                 smoothVelocity = smoothVelocity.add(0, 0.15, 0);
             }
