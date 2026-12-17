@@ -58,19 +58,30 @@ public class MagnetRingItem extends Item {
 
             if (distance > 0.1) {
                 Vec3 desiredVelocity = direction.normalize().scale(PULL_SPEED);
-                Vec3 smoothVelocity = itemEntity.getDeltaMovement().scale(0.5).add(desiredVelocity.scale(0.5));
+                Vec3 smoothVelocity = itemEntity.getDeltaMovement().scale(0.2).add(desiredVelocity.scale(0.8));
                 if (itemEntity.onGround()) {
-                    smoothVelocity = smoothVelocity.add(0, 0.11, 0);
+                    smoothVelocity = smoothVelocity.add(0, 0.15, 0);
                 }
 
                 itemEntity.setDeltaMovement(smoothVelocity);
+                // Send the new speed to players right away. Without this, the client only gets an
+                // update about once per second and lets the item slow down by itself in between.
+                itemEntity.needsSync = true;
             }
         }
         if (level.getGameTime() % DRAIN_INTERVAL_TICKS == 0) {
             stack.set(ModDataComponents.CHARGE.get(), getCharge(stack) - 1);
         }
+    }
 
-//        player.sendOverlayMessage(Component.literal("Charge is now " + charge));
+    @Override
+    public boolean onEntityItemUpdate(ItemStack stack, ItemEntity entity) {
+        if (!entity.level().isClientSide() && isActive(stack)) {
+            ItemStack switchedOff = stack.copy();
+            switchedOff.set(ModDataComponents.ACTIVE.get(), false);
+            entity.setItem(switchedOff);
+        }
+        return false;
     }
 
     @Override
@@ -107,9 +118,9 @@ public class MagnetRingItem extends Item {
         return Mth.hsvToRgb(chargePercentage / 3.0F, 1.0F, 1.0F);
     }
 
-    public void toggleRing(ItemStack stack, Level level, Player player) {
-        boolean isCurrentlyActive = stack.getOrDefault(ModDataComponents.ACTIVE.get(), false);
-        boolean newState = !isCurrentlyActive;
+    public static void toggleRing(ItemStack stack, Level level, Player player) {
+
+        boolean newState = !isActive(stack);
 
         stack.set(ModDataComponents.ACTIVE.get(), newState);
 

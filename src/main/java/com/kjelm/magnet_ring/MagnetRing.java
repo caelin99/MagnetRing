@@ -6,6 +6,7 @@ import com.kjelm.magnet_ring.item.ModItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
+import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.tooltip.TooltipAppender;
 import net.neoforged.neoforge.event.RegisterTooltipAppendersEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -100,6 +101,16 @@ public class MagnetRing {
                                         .withStyle(ChatFormatting.GOLD)
                         )
                 ));
+        event.registerComponentAppenderBefore(
+                ModDataComponents.ACTIVE,
+                ModDataComponents.CHARGE.get(),
+                TooltipAppender.createComponentAppender(
+                        ModDataComponents.ACTIVE.get(),
+                        active -> (context, lines, flag, components) -> lines.accept(
+                                Component.translatable(active ? "tooltip.magnet_ring.on" : "tooltip.magnet_ring.off")
+                                        .withStyle(active ? ChatFormatting.GREEN : ChatFormatting.RED)
+                        )
+                ));
     }
 
     // You can use SubscribeEvent and let the Event Bus discover methods to call
@@ -111,14 +122,19 @@ public class MagnetRing {
     @SubscribeEvent
     public void onPlayerTick(PlayerTickEvent.Post event) {
         Player player = event.getEntity();
-        if (player.level().isClientSide()) return;
-        if (player.level().getGameTime() % 20 != 0) return;
+        Level level = player.level();
+        if (level.isClientSide()) return;
+        if (level.getGameTime() % 20 != 0) return;
         var enderChest = player.getEnderChestInventory();
 
         for (int slot = 0; slot < enderChest.getContainerSize(); slot++) {
             ItemStack stack = enderChest.getItem(slot);
             if (stack.is(ModItems.MAGNET_RING.get())) {
-                int charge = stack.getOrDefault(ModDataComponents.CHARGE.get(), 0);
+                int charge = MagnetRingItem.getCharge(stack);
+                boolean isActive = MagnetRingItem.isActive(stack);
+                if (isActive) {
+                    stack.set(ModDataComponents.ACTIVE.get(), false);
+                }
                 if (charge < MagnetRingItem.MAX_CHARGE) {
                     stack.set(ModDataComponents.CHARGE.get(), charge + 1);
 
