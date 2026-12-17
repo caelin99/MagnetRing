@@ -1,9 +1,15 @@
 {
   "itemGroup.magnet_ring": "Magnet Ring Stuff",
   "item.magnet_ring.magnet_ring": "Magnet Ring",
+
   "tooltip.magnet_ring.charge": "Charge: %s / %s",
   "tooltip.magnet_ring.on" : "Magnet: ON",
   "tooltip.magnet_ring.off" : "Magnet: OFF",
+
+  "message.magnet_ring.mode" : "Mode: %s",
+  "mode.magnet_ring.attract" : "Attract",
+  "mode.magnet_ring.repel" : "Repel",
+  "mode.magnet_ring.xp_only" : "XP only",
 
   "magnet_ring.configuration.title": "Magnet Ring Configs",
   "magnet_ring.configuration.section.magnet_ring.common.toml": "Magnet Ring Configs",

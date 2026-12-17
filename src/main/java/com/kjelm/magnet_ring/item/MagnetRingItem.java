@@ -15,9 +15,11 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.fml.common.Mod;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import java.util.List;
@@ -27,9 +29,10 @@ public class MagnetRingItem extends Item {
 
     private static final double PULL_RADIUS = 8.0;
     public static final int MAX_CHARGE = 1500;
-    public static final int INITIAL_CHARGE = MAX_CHARGE/4;
+    public static final int INITIAL_CHARGE = MAX_CHARGE/2;
     public static final int DRAIN_INTERVAL_TICKS = 14;
     public static final double PULL_SPEED = 0.45;
+    public static final double PUSH_SPEED = 0.45;
 
     public MagnetRingItem(Properties properties) {
         super(properties);
@@ -52,11 +55,19 @@ public class MagnetRingItem extends Item {
 
         Vec3 targetPos = player.position().add(0, player.getBbHeight() * 0.5, 0);
 
+        MagnetMode mode = getMode(stack);
+
         for (ItemEntity itemEntity : nearbyItems) {
-            if (itemEntity.hasPickUpDelay()) continue;
-            pullTowards(itemEntity, targetPos);
+            if (itemEntity.hasPickUpDelay() && mode != MagnetMode.REPEL) continue;
+            if (mode.equals(MagnetMode.XP_ONLY)) continue;
+
+            if (mode.equals(MagnetMode.ATTRACT))
+                pullTowards(itemEntity, targetPos);
+            else if (mode.equals(MagnetMode.REPEL))
+                pushAway(itemEntity, targetPos);
         }
         for (ExperienceOrb orb : level.getEntitiesOfClass(ExperienceOrb.class, searchBox)) {
+            if (mode == MagnetMode.REPEL) continue;
             pullTowards(orb, targetPos);
         }
         if (level.getGameTime() % DRAIN_INTERVAL_TICKS == 0) {
@@ -78,6 +89,15 @@ public class MagnetRingItem extends Item {
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         int charge = stack.getOrDefault(ModDataComponents.CHARGE.get(), 0);
+
+        if (player.isShiftKeyDown()) {
+            if (!level.isClientSide()) {
+                MagnetMode newMode = getMode(stack).next();
+                stack.set(ModDataComponents.MODE.get(), newMode);
+                player.sendOverlayMessage(Component.translatable("message.magnet_ring.mode", newMode.getDisplayName()));
+            }
+            return InteractionResult.SUCCESS;
+        }
 
         if (!(charge > 0)) return InteractionResult.SUCCESS;
 
@@ -137,11 +157,33 @@ public class MagnetRingItem extends Item {
         }
     }
 
+    public static void pushAway(Entity entity, Vec3 targetPos) {
+        Vec3 direction = targetPos.subtract(entity.position());
+        double distance = direction.length();
+
+        if (distance > 0.1) {
+            Vec3 desiredVelocity = direction.normalize().scale(PUSH_SPEED);
+            Vec3 smoothVelocity = entity.getDeltaMovement().scale(0.2).subtract(desiredVelocity.scale(0.8));
+            if (entity.onGround()) {
+                smoothVelocity = smoothVelocity.add(0, 0.15, 0);
+            }
+
+            entity.setDeltaMovement(smoothVelocity);
+            // Send the new speed to players right away. Without this, the client only gets an
+            // update about once per second and lets the item slow down by itself in between.
+            entity.needsSync = true;
+        }
+    }
+
     public static int getCharge(ItemStack stack) {
         return stack.getOrDefault(ModDataComponents.CHARGE.get(), 0);
     }
 
     public static boolean isActive(ItemStack stack) {
         return stack.getOrDefault(ModDataComponents.ACTIVE.get(), false);
+    }
+
+    public static MagnetMode getMode(ItemStack stack) {
+        return stack.getOrDefault(ModDataComponents.MODE.get(), MagnetMode.ATTRACT);
     }
 }

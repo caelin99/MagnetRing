@@ -5,6 +5,7 @@ import com.kjelm.magnet_ring.item.MagnetRingItem;
 import com.kjelm.magnet_ring.item.ModItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.PlayerEnderChestContainer;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.tooltip.TooltipAppender;
@@ -43,6 +44,7 @@ public class MagnetRing {
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
 
     // Creates a creative tab with the id "magnet_ring:example_tab" for the example item, that is placed after the combat tab
+    @SuppressWarnings("unused")
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> MAGNET_RING_TAB = CREATIVE_MODE_TABS.register("magnet_ring_tab", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.magnet_ring")) //The language key for the title of your CreativeModeTab
             .withTabsBefore(CreativeModeTabs.COMBAT)
@@ -103,7 +105,7 @@ public class MagnetRing {
                 ));
         event.registerComponentAppenderBefore(
                 ModDataComponents.ACTIVE,
-                ModDataComponents.CHARGE.get(),
+                ModDataComponents.MODE.get(),
                 TooltipAppender.createComponentAppender(
                         ModDataComponents.ACTIVE.get(),
                         active -> (context, lines, flag, components) -> lines.accept(
@@ -111,6 +113,17 @@ public class MagnetRing {
                                         .withStyle(active ? ChatFormatting.GREEN : ChatFormatting.RED)
                         )
                 ));
+        event.registerComponentAppenderBefore(
+                ModDataComponents.MODE,
+                ModDataComponents.CHARGE.get(),
+                TooltipAppender.createComponentAppender(
+                        ModDataComponents.MODE.get(),
+                        mode -> (context, lines, flag, components) -> lines.accept(
+                                Component.translatable("message.magnet_ring.mode", mode.getDisplayName())
+                                        .withStyle(ChatFormatting.AQUA)
+                        )
+                ));
+
     }
 
     // You can use SubscribeEvent and let the Event Bus discover methods to call
@@ -132,14 +145,25 @@ public class MagnetRing {
             if (stack.is(ModItems.MAGNET_RING.get())) {
                 int charge = MagnetRingItem.getCharge(stack);
                 boolean isActive = MagnetRingItem.isActive(stack);
+
                 if (isActive) {
                     stack.set(ModDataComponents.ACTIVE.get(), false);
                 }
                 if (charge < MagnetRingItem.MAX_CHARGE) {
-                    stack.set(ModDataComponents.CHARGE.get(), charge + 1);
-
+                    int chargeAmount = hasChargeItem(enderChest) ? 10 : 1;
+                    stack.set(ModDataComponents.CHARGE.get(), Math.min(charge + chargeAmount, MagnetRingItem.MAX_CHARGE));
                 }
             }
         }
+    }
+
+    public static boolean hasChargeItem(PlayerEnderChestContainer enderChest) {
+        for (int slot = 0; slot < enderChest.getContainerSize(); slot++) {
+            ItemStack stack = enderChest.getItem(slot);
+            if (stack.is(Items.CREEPER_HEAD)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

@@ -17,6 +17,7 @@ public class ModItems {
                     .stacksTo(1)
                     .component(ModDataComponents.ACTIVE.get(), false)
                     .component(ModDataComponents.CHARGE.get(), MagnetRingItem.INITIAL_CHARGE)
+                    .component(ModDataComponents.MODE.get(), MagnetMode.ATTRACT)
     );
 
 
