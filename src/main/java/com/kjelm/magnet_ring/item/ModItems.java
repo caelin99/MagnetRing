@@ -8,9 +8,9 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 public class ModItems {
 
-    public static DeferredRegister.Items ITEMS = DeferredRegister.createItems(MagnetRing.MODID);
+    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MagnetRing.MODID);
 
-    public static DeferredItem<MagnetRingItem> MAGNET_RING = ITEMS.registerItem(
+    public static final DeferredItem<MagnetRingItem> MAGNET_RING = ITEMS.registerItem(
             "magnet_ring",
             MagnetRingItem::new,
             properties -> properties

@@ -17,9 +17,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.jspecify.annotations.NullMarked;
 
-import javax.annotation.Nullable;
+import org.jspecify.annotations.Nullable;
 import java.util.List;
 
 public class MagnetRingItem extends Item {
@@ -27,19 +26,21 @@ public class MagnetRingItem extends Item {
     private static final double PULL_RADIUS = 8.0;
     public static final int MAX_CHARGE = 1500;
     public static final int INITIAL_CHARGE = MAX_CHARGE/4;
+    public static final int DRAIN_INTERVAL_TICKS = 14;
+    public static final double PULL_SPEED = 0.45;
 
-    @NullMarked
     public MagnetRingItem(Properties properties) {
         super(properties);
     }
 
     @Override
     public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
-        int charge = stack.getOrDefault(ModDataComponents.CHARGE.get(), 0);
-
         if (!(entity instanceof Player player)) return;
-        if (!stack.getOrDefault(ModDataComponents.ACTIVE.get(), false)) return;
-        if (!(charge > 0)) turnOffRing(stack, level, player);
+        if (!isActive(stack)) return;
+        if (!(getCharge(stack) > 0)) {
+            toggleRing(stack, level, player);
+            return;
+        }
 
         if (player.isShiftKeyDown()) return;
 
@@ -56,20 +57,20 @@ public class MagnetRingItem extends Item {
             double distance = direction.length();
 
             if (distance > 0.1) {
-                Vec3 desiredVelocity = direction.normalize().scale(0.45);
+                Vec3 desiredVelocity = direction.normalize().scale(PULL_SPEED);
                 Vec3 smoothVelocity = itemEntity.getDeltaMovement().scale(0.5).add(desiredVelocity.scale(0.5));
                 if (itemEntity.onGround()) {
                     smoothVelocity = smoothVelocity.add(0, 0.11, 0);
                 }
 
-                itemEntity.setDeltaMovement(itemEntity.getDeltaMovement().add(smoothVelocity));
+                itemEntity.setDeltaMovement(smoothVelocity);
             }
         }
-        if (level.getGameTime() % 14 == 0) {
-            stack.set(ModDataComponents.CHARGE.get(), charge - 1);
+        if (level.getGameTime() % DRAIN_INTERVAL_TICKS == 0) {
+            stack.set(ModDataComponents.CHARGE.get(), getCharge(stack) - 1);
         }
 
-        player.sendOverlayMessage(Component.literal("Charge is now " + charge));
+//        player.sendOverlayMessage(Component.literal("Charge is now " + charge));
     }
 
     @Override
@@ -79,7 +80,7 @@ public class MagnetRingItem extends Item {
 
         if (!(charge > 0)) return InteractionResult.SUCCESS;
 
-        if(!level.isClientSide()) turnOffRing(stack, level, player);
+        if(!level.isClientSide()) toggleRing(stack, level, player);
         return InteractionResult.SUCCESS;
     }
 
@@ -106,7 +107,7 @@ public class MagnetRingItem extends Item {
         return Mth.hsvToRgb(chargePercentage / 3.0F, 1.0F, 1.0F);
     }
 
-    public void turnOffRing(ItemStack stack, Level level, Player player) {
+    public void toggleRing(ItemStack stack, Level level, Player player) {
         boolean isCurrentlyActive = stack.getOrDefault(ModDataComponents.ACTIVE.get(), false);
         boolean newState = !isCurrentlyActive;
 
@@ -117,7 +118,11 @@ public class MagnetRingItem extends Item {
         player.sendOverlayMessage(Component.literal("Magnet Ring is " + (newState ? "ON" : "OFF")));
     }
 
-    public float getCharge(ItemStack stack) {
-        return (float)stack.getOrDefault(ModDataComponents.CHARGE.get(), 0);
+    public static int getCharge(ItemStack stack) {
+        return stack.getOrDefault(ModDataComponents.CHARGE.get(), 0);
+    }
+
+    public static boolean isActive(ItemStack stack) {
+        return stack.getOrDefault(ModDataComponents.ACTIVE.get(), false);
     }
 }
