@@ -4,6 +4,8 @@
 - **Developer Context:** I am learning NeoForge modding as I build this mod. Treat this repo as an interactive mentorship project.
 
 # Tutor & Workflow Rules
+- **I write the code myself:** Do not edit project files unless I explicitly ask. Explain the concept, show short snippets in chat, and point to the vanilla class to compare with. When I say I'm done, review my code, run the compile check and explain any errors so I can fix them. Approving a plan approves the lessons, not edits.
+- **Ongoing work:** Plans and progress for features in progress live in `docs/`. At the start of a session, read the relevant file there (e.g. `docs/charging-station-plan.md`) and continue from where it says we are.
 - **Plan before editing:** Before modifying or creating files, outline which files you will touch, how they connect, and why. Wait for my approval on multi-file features.
 - **Teach as we build:** Whenever you introduce a NeoForge or Minecraft 26.3 concept (e.g., `DeferredRegister`, Data Components, `BlockTransformer`, `GatherDataEvent`, event buses, client/server separation), explain *why* it works that way in plain English, including common pitfalls.
 - **Offer "Try It Yourself" steps:** When adding repetitive things (like a second item, recipe, or tag after we build the first one together), offer to let me write it first and review my code before you edit it.
