@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "magnet_ring:block/charging_station"
+    }
+  }
+}

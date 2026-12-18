@@ -1,16 +1,16 @@
 {
   "model": {
     "type": "minecraft:condition",
-    "property": "minecraft:has_component",
     "component": "magnet_ring:active",
     "ignore_default": true,
+    "on_false": {
+      "type": "minecraft:model",
+      "model": "magnet_ring:item/magnet_ring_off"
+    },
     "on_true": {
       "type": "minecraft:model",
       "model": "magnet_ring:item/magnet_ring_on"
     },
-    "on_false": {
-      "type": "minecraft:model",
-      "model": "magnet_ring:item/magnet_ring"
-    }
+    "property": "minecraft:has_component"
   }
 }
