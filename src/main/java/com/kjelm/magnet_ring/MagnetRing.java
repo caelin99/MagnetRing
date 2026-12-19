@@ -1,32 +1,34 @@
 package com.kjelm.magnet_ring;
 
 import com.kjelm.magnet_ring.block.ModBlocks;
+import com.kjelm.magnet_ring.block.entity.ModBlockEntities;
 import com.kjelm.magnet_ring.component.ModDataComponents;
 import com.kjelm.magnet_ring.item.MagnetRingItem;
 import com.kjelm.magnet_ring.item.ModItems;
-import net.minecraft.ChatFormatting;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.inventory.PlayerEnderChestContainer;
-import net.minecraft.world.item.*;
-import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.common.tooltip.TooltipAppender;
-import net.neoforged.neoforge.event.RegisterTooltipAppendersEvent;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
-import org.slf4j.Logger;
-
 import com.mojang.logging.LogUtils;
-
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.PlayerEnderChestContainer;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
-import net.neoforged.fml.ModContainer;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.tooltip.TooltipAppender;
 import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.event.RegisterTooltipAppendersEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import org.slf4j.Logger;
 
 // The value here should match an entry in the META-INF/neoforge.mods.toml file
 @Mod(MagnetRing.MODID)
@@ -62,6 +64,7 @@ public class MagnetRing {
         ModDataComponents.register(modEventBus);
         ModItems.register(modEventBus);
         ModBlocks.BLOCKS.register(modEventBus);
+        ModBlockEntities.BLOCK_ENTITIES.register(modEventBus);
 
         // Register the item to a creative tab
         modEventBus.addListener(this::addCreative);
