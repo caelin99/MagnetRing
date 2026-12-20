@@ -9,8 +9,10 @@ A block you right-click to place a Magnet Ring on. It charges the ring, needs no
 - [x] **Lesson 2:** datagen for the station's model, pickaxe tag and loot table. The ring's models are generated too, and its hand-written JSON is gone.
 - [x] **Lesson 3:** block entity (storage, right-click to place and take, saving, drop on break)
 - [x] **Lesson 4:** renderer (the ring floats above the station, bobs and faces the player)
-- [ ] **Lesson 5:** charging tick, `addCharge`, creeper head boost ← **next**
-- [ ] **Lesson 6:** recipe datagen for the station and the ring; then delete `data/magnet_ring/recipe/magnet_ring.json`
+- [x] **Lesson 5:** charging tick, `addCharge`, creeper head boost, sparks and full sound
+- [x] **Lesson 6:** recipe datagen for the station and the ring; the hand-written ring recipe is deleted. The ring unlocks only with an ender pearl **and** a gold ingot (one `inventoryTrigger` holding both items).
+
+**All lessons done and tested in game (2026-12-21).** Next: the lightning rod project under "Later".
 
 Done along the way: `@NullMarked` on the datagen classes, to silence IntelliJ's override warnings. New packages need it too (a class annotation or a `package-info.java`; it doesn't cover sub-packages).
 
@@ -63,7 +65,7 @@ Java paths are under `src/main/java/com/kjelm/magnet_ring/`.
 - Can you craft the station in survival?
 - Does ender chest charging still work?
 
-## Later: lightning rod charging (advanced project, after lesson 6)
+## Later: lightning rod charging (advanced project) ← **next**
 The original idea for the boost: a copper lightning rod near the station gives extra charge when lightning strikes it. The creeper head stays for now; decide then whether to keep both.
 
 - **New concept:** reacting to an event (a strike) instead of a timer. Start by reading vanilla `LightningRodBlock` to see how it handles being hit.

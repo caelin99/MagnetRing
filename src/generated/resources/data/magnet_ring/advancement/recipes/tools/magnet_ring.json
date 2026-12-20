@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_ender_pearl_and_gold_ingot": {
+      "conditions": {
+        "items": [
+          {
+            "items": "minecraft:ender_pearl"
+          },
+          {
+            "items": "minecraft:gold_ingot"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipes": "magnet_ring:magnet_ring"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_ender_pearl_and_gold_ingot"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "magnet_ring:magnet_ring"
+    ]
+  }
+}

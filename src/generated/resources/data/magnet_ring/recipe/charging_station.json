@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "key": {
+    "E": "minecraft:ender_pearl",
+    "I": "minecraft:iron_ingot",
+    "R": "minecraft:redstone_block",
+    "S": "minecraft:smooth_stone_slab"
+  },
+  "pattern": [
+    " E ",
+    "IRI",
+    "SSS"
+  ],
+  "result": {
+    "id": "magnet_ring:charging_station"
+  }
+}
