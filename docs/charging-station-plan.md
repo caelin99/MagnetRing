@@ -7,22 +7,22 @@ A block you right-click to place a Magnet Ring on. It charges the ring, needs no
 ## Progress
 - [x] **Lesson 1:** block registration (`ModBlocks`, a bare `ChargingStationBlock`, block item, creative tab, name)
 - [x] **Lesson 2:** datagen for the station's model, pickaxe tag and loot table. The ring's models are generated too, and its hand-written JSON is gone.
-- [ ] **Lesson 3:** block entity (storage, right-click to place and take, saving, drop on break) ← **next**
-- [ ] **Lesson 4:** renderer (the ring visible on top)
-- [ ] **Lesson 5:** charging tick, `addCharge`, creeper head boost
+- [x] **Lesson 3:** block entity (storage, right-click to place and take, saving, drop on break)
+- [x] **Lesson 4:** renderer (the ring floats above the station, bobs and faces the player)
+- [ ] **Lesson 5:** charging tick, `addCharge`, creeper head boost ← **next**
 - [ ] **Lesson 6:** recipe datagen for the station and the ring; then delete `data/magnet_ring/recipe/magnet_ring.json`
 
 Done along the way: `@NullMarked` on the datagen classes, to silence IntelliJ's override warnings. New packages need it too (a class annotation or a `package-info.java`; it doesn't cover sub-packages).
 
 ## How it works
-- **Right-click with a ring:** the ring is switched off and lies visibly on top. The station holds one ring.
+- **Right-click with a ring:** the ring is switched off and floats above the station, bobbing and facing the player. The station holds one ring.
 - **Right-click an occupied station:** you get the ring back, whatever you are holding. Sneak-right-click with a ring still changes its mode.
 - **Charging:** once per second, with a few spark particles. A sound plays when the ring is full.
 - **Boost:** a creeper head (floor or wall) within 2 blocks horizontally and 1 vertically.
 - **Breaking the station** drops both the station and the ring, with its charge kept.
 - **Rates:** 5 charge/s, or 25/s with a head. That fills an empty ring (1500) in 5 minutes or 1 minute, against 25 or 2.5 minutes in the ender chest. The ender chest keeps charging as before.
 - **Look:** a half-height block with vanilla lodestone textures.
-- **Recipe:** ender pearl on top, iron / redstone block / iron in the middle, three smooth stone at the bottom.
+- **Recipe:** ender pearl on top, iron / redstone block / iron in the middle, three smooth stone slabs at the bottom (category `DECORATIONS`, like the lodestone).
 
 ## Files
 Java paths are under `src/main/java/com/kjelm/magnet_ring/`.
@@ -62,3 +62,12 @@ Java paths are under `src/main/java/com/kjelm/magnet_ring/`.
 - In creative, placing a ring does not duplicate it.
 - Can you craft the station in survival?
 - Does ender chest charging still work?
+
+## Later: lightning rod charging (advanced project, after lesson 6)
+The original idea for the boost: a copper lightning rod near the station gives extra charge when lightning strikes it. The creeper head stays for now; decide then whether to keep both.
+
+- **New concept:** reacting to an event (a strike) instead of a timer. Start by reading vanilla `LightningRodBlock` to see how it handles being hit.
+- **Reuse from lesson 5:** the nearby-block search, `addCharge`, sparks and sound.
+- **To decide:** does a strike fill the ring at once, or store energy in the station that charges rings over time? Stored energy needs a second saved value in the block entity.
+- **To decide:** how close the rod must be, and what happens if lightning strikes while the station is empty.
+- **Testing:** `/summon lightning_bolt` on the rod, and a Channeling trident in a thunderstorm.

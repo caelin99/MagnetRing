@@ -16,7 +16,6 @@ import org.jspecify.annotations.Nullable;
 
 public class ChargingStationRenderer implements BlockEntityRenderer<ChargingStationBlockEntity, ChargingStationRenderState> {
     private final ItemModelResolver itemModelResolver;
-
     public ChargingStationRenderer(BlockEntityRendererProvider.Context context) {
         itemModelResolver = context.itemModelResolver();
     }
@@ -40,7 +39,7 @@ public class ChargingStationRenderer implements BlockEntityRenderer<ChargingStat
         if (state.ring.isEmpty()) return;
         float bob = Mth.sin(state.bobTime / 80.0F * Mth.TWO_PI) * 0.05F;
         poseStack.pushPose();
-        poseStack.translate(0.5F, 0.85F + bob, 0.5F);
+        poseStack.translate(0.5F, ChargingStationBlockEntity.RING_HEIGHT + bob, 0.5F);
         poseStack.rotate(camera.orientation);
         poseStack.scale(0.5F,0.5F, 0.5F);
         state.ring.submit(poseStack, submitNodeCollector, state.lightCoords, OverlayTexture.NO_OVERLAY, 0);

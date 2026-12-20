@@ -21,5 +21,6 @@ public class ModDataGenerators {
     @SubscribeEvent
     static void gatherRegistries(GatherDataRegistryEntriesEvent event) {
         event.lootTable(new LootTableProvider.SubProviderEntry(ModBlockLootProvider::new, LootContextParamSets.BLOCK));
+        event.recipe(ModRecipeProvider::new);
     }
 }

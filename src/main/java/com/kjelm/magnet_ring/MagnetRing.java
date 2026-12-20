@@ -86,7 +86,7 @@ public class MagnetRing {
                 ModDataComponents.CHARGE,
                 TooltipAppender.createComponentAppender(
                         ModDataComponents.CHARGE.get(),
-                        charge -> (context, lines, flag, components) -> lines.accept(
+                        charge -> (_, lines, _, _) -> lines.accept(
                                 Component.translatable("tooltip.magnet_ring.charge", charge, MagnetRingItem.MAX_CHARGE)
                                         .withStyle(ChatFormatting.GOLD)
                         )
@@ -96,7 +96,7 @@ public class MagnetRing {
                 ModDataComponents.MODE.get(),
                 TooltipAppender.createComponentAppender(
                         ModDataComponents.ACTIVE.get(),
-                        active -> (context, lines, flag, components) -> lines.accept(
+                        active -> (_, lines, _, _) -> lines.accept(
                                 Component.translatable(active ? "tooltip.magnet_ring.on" : "tooltip.magnet_ring.off")
                                         .withStyle(active ? ChatFormatting.GREEN : ChatFormatting.RED)
                         )
@@ -106,7 +106,7 @@ public class MagnetRing {
                 ModDataComponents.CHARGE.get(),
                 TooltipAppender.createComponentAppender(
                         ModDataComponents.MODE.get(),
-                        mode -> (context, lines, flag, components) -> lines.accept(
+                        mode -> (_, lines, _, _) -> lines.accept(
                                 Component.translatable("message.magnet_ring.mode", mode.getDisplayName())
                                         .withStyle(ChatFormatting.AQUA)
                         )
@@ -119,7 +119,7 @@ public class MagnetRing {
         Player player = event.getEntity();
         Level level = player.level();
         if (level.isClientSide()) return;
-        if (level.getGameTime() % 20 != 0) return;
+        if (!(level.getGameTime() % 20 == 0)) return;
         var enderChest = player.getEnderChestInventory();
 
         for (int slot = 0; slot < enderChest.getContainerSize(); slot++) {
@@ -132,14 +132,14 @@ public class MagnetRing {
                     stack.set(ModDataComponents.ACTIVE.get(), false);
                 }
                 if (charge < MagnetRingItem.MAX_CHARGE) {
-                    int chargeAmount = hasChargeItem(enderChest) ? 10 : 1;
-                    stack.set(ModDataComponents.CHARGE.get(), Math.min(charge + chargeAmount, MagnetRingItem.MAX_CHARGE));
+                    int chargeAmount = chestHasChargeItem(enderChest) ? 10 : 1;
+                    MagnetRingItem.addCharge(stack, chargeAmount);
                 }
             }
         }
     }
 
-    public static boolean hasChargeItem(PlayerEnderChestContainer enderChest) {
+    public static boolean chestHasChargeItem(PlayerEnderChestContainer enderChest) {
         for (int slot = 0; slot < enderChest.getContainerSize(); slot++) {
             ItemStack stack = enderChest.getItem(slot);
             if (stack.is(Items.CREEPER_HEAD)) {

@@ -151,27 +151,13 @@ public class MagnetRingItem extends Item {
         }
     }
 
-
-    public static void pullTowards(Entity entity, Vec3 targetPos) {
-        Vec3 direction = targetPos.subtract(entity.position());
-        double distance = direction.length();
-
-        if (distance > 0.1) {
-            Vec3 desiredVelocity = direction.normalize().scale(PULL_SPEED);
-            Vec3 smoothVelocity = entity.getDeltaMovement().scale(0.2).add(desiredVelocity.scale(0.8));
-            if (entity.onGround()) {
-                smoothVelocity = smoothVelocity.add(0, 0.15, 0);
-            }
-
-            entity.setDeltaMovement(smoothVelocity);
-            // Send the new speed to players right away. Without this, the client only gets an
-            // update about once per second and lets the item slow down by itself in between.
-            entity.needsSync = true;
-        }
-    }
-
     public static int getCharge(ItemStack stack) {
         return stack.getOrDefault(ModDataComponents.CHARGE.get(), 0);
+    }
+
+    public static void addCharge(ItemStack stack, int amount) {
+        int charge = getCharge(stack);
+        stack.set(ModDataComponents.CHARGE.get(), Math.min(charge + amount, MAX_CHARGE));
     }
 
     public static boolean isActive(ItemStack stack) {

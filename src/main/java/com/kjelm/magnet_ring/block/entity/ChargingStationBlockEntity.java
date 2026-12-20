@@ -1,14 +1,22 @@
 package com.kjelm.magnet_ring.block.entity;
 
+import com.kjelm.magnet_ring.item.MagnetRingItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Containers;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
@@ -17,6 +25,15 @@ import org.jspecify.annotations.Nullable;
 
 public class ChargingStationBlockEntity extends BlockEntity {
     private ItemStack ring = ItemStack.EMPTY;
+    public static final float RING_HEIGHT = 0.85F;
+    private static final int CHARGE_PER_SECOND = 5;
+    private static final int BOOSTED_CHARGE_PER_SECOND = 25;
+    private static final int ELECTRIC_PARTICLE_AMOUNT = 3;
+    private static final float ELECTRIC_PARTICLE_SPREAD = 0.2F;
+    private static final float ELECTRIC_PARTICLE_SPEED = 0.05F;
+    private static final SoundEvent CHARGE_SOUND = SoundEvents.BEACON_ACTIVATE;
+    private static final SoundEvent CHARGE_FULL_SOUND = SoundEvents.PLAYER_LEVELUP;
+
 
     public ChargingStationBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.CHARGING_STATION.get(), pos, state);
@@ -53,6 +70,16 @@ public class ChargingStationBlockEntity extends BlockEntity {
         }
     }
 
+    private static boolean hasCreeperHead(Level level, BlockPos pos) {
+        for (BlockPos nearby : BlockPos.betweenClosed(pos.offset(-2, -1, -2), pos.offset(2, 1, 2))) {
+            BlockState state = level.getBlockState(nearby);
+            if (state.is(Blocks.CREEPER_HEAD) || state.is(Blocks.CREEPER_WALL_HEAD)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public ItemStack getRing() {
         return this.ring;
     }
@@ -63,5 +90,30 @@ public class ChargingStationBlockEntity extends BlockEntity {
         if (this.getLevel() != null) {
             this.getLevel().sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), Block.UPDATE_ALL);
         }
+    }
+
+    public static void serverTick(Level level, BlockPos blockPos, BlockState blockState, ChargingStationBlockEntity station) {
+        var ring = station.getRing();
+        if (!(level.getGameTime() % 20 == 0)) return;
+        if (ring.isEmpty() || MagnetRingItem.getCharge(ring) >= MagnetRingItem.MAX_CHARGE) return;
+
+        int chargeAmount = hasCreeperHead(level, blockPos) ? BOOSTED_CHARGE_PER_SECOND: CHARGE_PER_SECOND;
+
+        MagnetRingItem.addCharge(ring, chargeAmount);
+        if (level instanceof ServerLevel serverLevel) {
+            serverLevel.sendParticles(ParticleTypes.ELECTRIC_SPARK,
+                    blockPos.getX() + 0.5F, blockPos.getY() + RING_HEIGHT, blockPos.getZ() + 0.5F,
+                    ELECTRIC_PARTICLE_AMOUNT,
+                    ELECTRIC_PARTICLE_SPREAD, ELECTRIC_PARTICLE_SPREAD, ELECTRIC_PARTICLE_SPREAD,
+                    ELECTRIC_PARTICLE_SPEED);
+            if (level.getGameTime() % 40 == 0)
+                level.playSound(null, blockPos, CHARGE_SOUND, SoundSource.BLOCKS, 0.6F, 1.5F);
+        }
+
+        if (MagnetRingItem.getCharge(ring) == MagnetRingItem.MAX_CHARGE) {
+            level.playSound(null, blockPos, CHARGE_FULL_SOUND, SoundSource.BLOCKS, 1.5F, 0.75F);
+            station.setRing(ring);
+        }
+        else station.setChanged();
     }
 }
