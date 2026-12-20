@@ -92,7 +92,7 @@ public class ChargingStationBlockEntity extends BlockEntity {
         }
     }
 
-    public static void serverTick(Level level, BlockPos blockPos, BlockState blockState, ChargingStationBlockEntity station) {
+    public static void serverTick(Level level, BlockPos blockPos, BlockState ignoredBlockState, ChargingStationBlockEntity station) {
         var ring = station.getRing();
         if (!(level.getGameTime() % 20 == 0)) return;
         if (ring.isEmpty() || MagnetRingItem.getCharge(ring) >= MagnetRingItem.MAX_CHARGE) return;
