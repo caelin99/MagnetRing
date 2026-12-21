@@ -4,7 +4,7 @@ Each feature repeats things you've already built (on your own first, then a revi
 
 **How we work:** the same as the charging station: I write the code, Claude explains, reviews and runs the compile check. Each feature gets its own `docs/` plan file when we start it.
 
-**Status (2026-12-21):** charging station finished. Next: feature 1.
+**Status (2026-12-21):** charging station finished. Working on feature 1, see `docs/lightning-rod-plan.md`.
 
 ## 1. Lightning rod charging (already in the charging station plan)
 - Repeats: nearby-block search, `addCharge`, saving a second value in the block entity

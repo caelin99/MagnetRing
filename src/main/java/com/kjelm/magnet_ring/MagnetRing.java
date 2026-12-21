@@ -5,6 +5,7 @@ import com.kjelm.magnet_ring.block.entity.ModBlockEntities;
 import com.kjelm.magnet_ring.component.ModDataComponents;
 import com.kjelm.magnet_ring.item.MagnetRingItem;
 import com.kjelm.magnet_ring.item.ModItems;
+import com.mojang.logging.LogUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -27,6 +28,7 @@ import net.neoforged.neoforge.event.RegisterTooltipAppendersEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import org.slf4j.Logger;
 
 // The value here should match an entry in the META-INF/neoforge.mods.toml file
 @Mod(MagnetRing.MODID)
@@ -34,7 +36,7 @@ public class MagnetRing {
     // Define mod id in a common place for everything to reference
     public static final String MODID = "magnet_ring";
     // Directly reference a SLF4J logger
-//    public static final Logger LOGGER = LogUtils.getLogger();
+    public static final Logger LOGGER = LogUtils.getLogger();
     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, MODID);
 
     // Creates a creative tab with the id "magnet_ring:example_tab" for the example item, that is placed after the combat tab

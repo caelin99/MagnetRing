@@ -1,7 +1,9 @@
 package com.kjelm.magnet_ring.block.entity;
 
+import com.kjelm.magnet_ring.MagnetRing;
 import com.kjelm.magnet_ring.item.MagnetRingItem;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -17,13 +19,19 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LightningRodBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.BlockPositionSource;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.minecraft.world.level.gameevent.GameEventListener;
+import net.minecraft.world.level.gameevent.PositionSource;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.Nullable;
 
-public class ChargingStationBlockEntity extends BlockEntity {
+public class ChargingStationBlockEntity extends BlockEntity implements GameEventListener.Provider<ChargingStationBlockEntity.LightningListener> {
     private ItemStack ring = ItemStack.EMPTY;
     public static final float RING_HEIGHT = 0.85F;
     private static final int CHARGE_PER_SECOND = 5;
@@ -33,10 +41,16 @@ public class ChargingStationBlockEntity extends BlockEntity {
     private static final float ELECTRIC_PARTICLE_SPEED = 0.05F;
     private static final SoundEvent CHARGE_SOUND = SoundEvents.BEACON_ACTIVATE;
     private static final SoundEvent CHARGE_FULL_SOUND = SoundEvents.PLAYER_LEVELUP;
-
+    private final LightningListener lightninglistener;
 
     public ChargingStationBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.CHARGING_STATION.get(), pos, state);
+        lightninglistener = new LightningListener(new BlockPositionSource(pos));
+    }
+
+    @Override
+    public LightningListener getListener() {
+        return lightninglistener;
     }
 
     @Override
@@ -115,5 +129,34 @@ public class ChargingStationBlockEntity extends BlockEntity {
             station.setRing(ring);
         }
         else station.setChanged();
+    }
+
+    public class LightningListener implements GameEventListener {
+        private final PositionSource positionSource;
+
+        private LightningListener(PositionSource source) {
+            positionSource = source;
+        }
+        @Override
+        public PositionSource getListenerSource() {
+            return positionSource;
+        }
+
+        @Override
+        public int getListenerRadius() {
+            return 8;
+        }
+
+        @Override
+        public boolean handleGameEvent(ServerLevel serverLevel, Holder<GameEvent> event, GameEvent.Context context, Vec3 vec3) {
+            if (!event.is(GameEvent.LIGHTNING_STRIKE.key())) return false;
+            BlockPos position = BlockPos.containing(vec3.x, vec3.y - 1.0E-6, vec3.z);
+            BlockState stateBelow = serverLevel.getBlockState(position);
+            if (!(stateBelow.getBlock() instanceof LightningRodBlock)) return false;
+            int LIGHTNING_ROD_RANGE = 4;
+            if (position.distChessboard(worldPosition) > LIGHTNING_ROD_RANGE) return false;
+            MagnetRing.LOGGER.info("Lightning hit {} at {}", position, worldPosition);
+            return true;
+        }
     }
 }
