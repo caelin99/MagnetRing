@@ -33,14 +33,21 @@ import org.jspecify.annotations.Nullable;
 
 public class ChargingStationBlockEntity extends BlockEntity implements GameEventListener.Provider<ChargingStationBlockEntity.LightningListener> {
     private ItemStack ring = ItemStack.EMPTY;
+    private int storedCharge = 0;
     public static final float RING_HEIGHT = 0.85F;
     private static final int CHARGE_PER_SECOND = 5;
-    private static final int BOOSTED_CHARGE_PER_SECOND = 25;
+    private static final int CREEPER_CHARGE_PER_SECOND = 25;
     private static final int ELECTRIC_PARTICLE_AMOUNT = 3;
     private static final float ELECTRIC_PARTICLE_SPREAD = 0.2F;
     private static final float ELECTRIC_PARTICLE_SPEED = 0.05F;
     private static final SoundEvent CHARGE_SOUND = SoundEvents.BEACON_ACTIVATE;
     private static final SoundEvent CHARGE_FULL_SOUND = SoundEvents.PLAYER_LEVELUP;
+    private static final int LIGHTNING_ROD_RANGE = 4;
+    private static final int STRIKE_CHARGE = 1000;
+    private static final int MAX_STORED_CHARGE = 3000;
+    private static final int LIGHTNING_CHARGE_PER_SECOND = 100;
+
+
     private final LightningListener lightninglistener;
 
     public ChargingStationBlockEntity(BlockPos pos, BlockState state) {
@@ -59,12 +66,14 @@ public class ChargingStationBlockEntity extends BlockEntity implements GameEvent
         if (!ring.isEmpty()) {
             output.store("Ring", ItemStack.CODEC, ring);
         }
+        output.putInt("StoredCharge", storedCharge);
     }
 
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
         ring = input.read("Ring", ItemStack.CODEC).orElse(ItemStack.EMPTY);
+        storedCharge = input.getIntOr("StoredCharge", 0);
     }
 
     @Override
@@ -111,9 +120,16 @@ public class ChargingStationBlockEntity extends BlockEntity implements GameEvent
         if (!(level.getGameTime() % 20 == 0)) return;
         if (ring.isEmpty() || MagnetRingItem.getCharge(ring) >= MagnetRingItem.MAX_CHARGE) return;
 
-        int chargeAmount = hasCreeperHead(level, blockPos) ? BOOSTED_CHARGE_PER_SECOND: CHARGE_PER_SECOND;
-
+        int chargeAmount = hasCreeperHead(level, blockPos) ? CREEPER_CHARGE_PER_SECOND: CHARGE_PER_SECOND;
         MagnetRingItem.addCharge(ring, chargeAmount);
+
+        if (station.storedCharge > 0) {
+            int chargeLeft = MagnetRingItem.MAX_CHARGE - MagnetRingItem.getCharge(ring);
+            int extraChargeAmount = Math.min(LIGHTNING_CHARGE_PER_SECOND, Math.min(station.storedCharge, chargeLeft));
+            MagnetRingItem.addCharge(ring, extraChargeAmount);
+            station.storedCharge -= extraChargeAmount;
+        }
+
         if (level instanceof ServerLevel serverLevel) {
             serverLevel.sendParticles(ParticleTypes.ELECTRIC_SPARK,
                     blockPos.getX() + 0.5F, blockPos.getY() + RING_HEIGHT, blockPos.getZ() + 0.5F,
@@ -150,12 +166,17 @@ public class ChargingStationBlockEntity extends BlockEntity implements GameEvent
         @Override
         public boolean handleGameEvent(ServerLevel serverLevel, Holder<GameEvent> event, GameEvent.Context context, Vec3 vec3) {
             if (!event.is(GameEvent.LIGHTNING_STRIKE.key())) return false;
+
             BlockPos position = BlockPos.containing(vec3.x, vec3.y - 1.0E-6, vec3.z);
             BlockState stateBelow = serverLevel.getBlockState(position);
             if (!(stateBelow.getBlock() instanceof LightningRodBlock)) return false;
-            int LIGHTNING_ROD_RANGE = 4;
+
             if (position.distChessboard(worldPosition) > LIGHTNING_ROD_RANGE) return false;
-            MagnetRing.LOGGER.info("Lightning hit {} at {}", position, worldPosition);
+
+            storedCharge = Math.min(storedCharge + STRIKE_CHARGE, MAX_STORED_CHARGE);
+            setChanged();
+
+            MagnetRing.LOGGER.info("Lightning hit {} at {}.\nCurrent charge is : {}", position, worldPosition, storedCharge);
             return true;
         }
     }
